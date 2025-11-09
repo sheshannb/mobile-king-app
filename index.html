@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mobile King</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0d6efd"/>
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="app.js"></script>
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#1e66ff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+</head>
+<body>
+<div id="topStatus" style="position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid #e5e7eb;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;">
+  <small id="syncStatus" style="color:#6b7280">Auto sync OFF</small>
+  <button id="installBtn" style="border:1px solid #c7dbff;background:#eaf1ff;padding:6px 10px;border-radius:10px;font-weight:700;display:none">Install</button>
+</div>
+
+  
+
+  <main id="pageDays" style="padding-bottom:calc(84px + env(safe-area-inset-bottom))" class="page active">
+    <section class="page-header">
+      <div>
+        <h2>Days</h2>
+        <p class="muted">Newest at the top • Grouped by week</p>
+      </div>
+      <button id="btnNewDay" class="btn btn-primary">+ New Day</button>
+    </section>
+    <div id="daysList" class="card-list"></div>
+  </main>
+
+  <main id="pageSales" style="padding-bottom:calc(84px + env(safe-area-inset-bottom))" class="page">
+    <section class="page-header">
+      <div>
+        <h2 id="salesDayTitle">Sales</h2>
+        <p class="muted" id="salesDayMeta">Open a day from the Days tab</p>
+      </div>
+      <div class="inline-actions">
+        <button id="btnBackToDays" class="btn btn-soft">← Days</button>
+      </div>
+    </section>
+
+    <div class="card">
+      <div class="row between">
+        <div>
+          <div class="muted tiny">Opening Balance</div>
+          <div id="openingValue" class="hero-value">Rs 0</div>
+        </div>
+        <button id="btnEditOpening" class="btn btn-primary">Edit</button>
+      </div>
+    </div>
+
+    <div class="card tabs">
+      <div class="tab3">
+        <button class="tbtn active" data-t="sales">Sales</button>
+        <button class="tbtn" data-t="repairs">Repairs</button>
+        <button class="tbtn" data-t="expenses">Expenses</button>
+      </div>
+      <form id="entryForm" class="form-grid">
+        <div id="fieldTitleWrap" class="field">
+          <span id="fieldTitleLabel" class="label">Item name</span>
+          <input id="fTitle" type="text" placeholder="e.g., iPhone Case" required />
+        </div>
+        <div class="field">
+          <span class="label">Amount (Rs)</span>
+          <input id="fAmount" type="number" step="0.01" min="0" placeholder="0.00" required />
+        </div>
+        <div id="fieldCostWrap" class="field">
+          <span class="label">Cost (Rs, optional)</span>
+          <input id="fCost" type="number" step="0.01" min="0" placeholder="0.00" />
+        </div>
+        <div class="row">
+          <button type="submit" class="btn btn-primary">Add</button>
+          <button type="button" id="clearForm" class="btn btn-soft">Clear</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="row between">
+        <h3>Entries</h3>
+        <div>
+          <select id="sortSelect" class="select">
+            <option value="new">Newest first</option>
+            <option value="old">Oldest first</option>
+          </select>
+        </div>
+      </div>
+      <div id="entriesList" class="entry-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="row between">
+        <div>
+          <div class="muted tiny">Close Locker</div>
+          <div id="closedValue" class="hero-value">Closed Balance: Rs 0</div>
+        </div>
+        <button id="btnEditClose" class="btn btn-primary">Edit</button>
+      </div>
+      <div id="closeCounts" class="muted tiny"></div>
+      <div class="muted" id="cashInHandLine">Cash in Hand: Rs 0</div>
+      <div class="muted tiny">* For convenience only. Not used in analysis or summaries.</div>
+    </div>
+  </main>
+
+  <main id="pagePartners" style="padding-bottom:calc(84px + env(safe-area-inset-bottom))" class="page">
+    <section class="page-header">
+      <div>
+        <h2 id="partnersDayTitle">Partners</h2>
+        <p class="muted" id="partnersDayMeta">Open a day from the Days tab</p>
+      </div>
+      <div class="inline-actions">
+        <button id="btnBackToSales" class="btn btn-soft">← Day</button>
+      </div>
+    </section>
+
+    <div class="card" id="partnerTotals">
+      <div class="row between"><div><strong>Sheshan Balance</strong></div><div class="hero-sub" id="ptSheshan">Rs 0</div></div>
+      <div class="row between"><div><strong>Sadun Balance</strong></div><div class="hero-sub" id="ptSadun">Rs 0</div></div>
+    </div>
+
+    <div class="card">
+      <div class="row between">
+        <h3>Cash Taken</h3>
+        <div class="row">
+          <button id="addCashSheshan" class="btn btn-primary">+ Sheshan</button>
+          <button id="addCashSadun" class="btn btn-primary">+ Sadun</button>
+        </div>
+      </div>
+      <div id="cashTakenList" class="entry-list"></div>
+    </div>
+
+    <div class="card" id="dailySummaryCard">
+      <h3>Daily Summary</h3>
+      <div id="dailySummaryContent"></div>
+    </div>
+
+    <div class="card">
+      <h3>Charges</h3>
+      <p class="muted tiny">For monthly analysis only — not in daily balance</p>
+      <form id="chargeForm" class="form-grid">
+        <input id="chargeDesc" type="text" placeholder="Charge desc (Rent, Tax)" required>
+        <input id="chargeAmt" type="number" min="0" step="0.01" placeholder="Amount" required>
+        <input id="chargeDate" type="date" required>
+        <div class="row">
+          <button type="submit" class="btn btn-primary">Add</button>
+          <button type="button" id="clearCharge" class="btn btn-soft">Clear</button>
+        </div>
+      </form>
+      <div id="chargesList" class="entry-list"></div>
+    </div>
+  </main>
+
+  <main id="pageAnalysis" style="padding-bottom:calc(84px + env(safe-area-inset-bottom))" class="page">
+    <section class="page-header">
+      <div>
+        <h2>Analysis</h2>
+        <p class="muted">Default: current month</p>
+      </div>
+      <div class="row">
+        <select id="monthSelect" class="select"></select>
+        <button id="btnAnalyse" class="btn btn-primary">Analyse</button>
+      </div>
+    </section>
+
+    <div class="card">
+      <div class="row between">
+        <h3>Summary</h3>
+        <div id="summaryMonth" class="muted"></div>
+      </div>
+      <div id="analysisSummary" class="summary-grid"></div>
+    </div>
+
+    <div class="card">
+      <h3>Charts</h3>
+      <canvas id="chartCanvas" width="700" height="260"></canvas>
+    </div>
+
+    <div class="card">
+      <h3>Monthly Charges</h3>
+      <div id="monthlyCharges" class="entry-list"></div>
+    </div>
+
+    <div class="card">
+      <h3>Highlights</h3>
+      <div id="globalHighlights" class="entry-list"></div>
+    </div>
+  </main>
+
+  <nav class="tabbar">
+  <button class="tab" data-page="pageDays">🗓<div class="tlabel">Days</div></button>
+  <button class="tab" data-page="pageSales">💰<div class="tlabel">Sales</div></button>
+  <button class="tab" data-page="pagePartners">👥<div class="tlabel">Partners</div></button>
+  <button class="tab" data-page="pageAnalysis">📊<div class="tlabel">Analysis</div></button>
+</nav>
+
+  <!-- Opening / Edit Entry Modals -->
+  <div id="modalBackdrop" class="backdrop hidden"></div>
+  <div id="newDayModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <h3>New Day</h3>
+      <button id="closeModal" class="icon-btn">✕</button>
+    </div>
+    <form id="newDayForm" class="form-grid">
+      <label>
+        <span>Date</span>
+        <input id="ndDate" type="date" required />
+      </label>
+      <div class="cash-calc">
+        <div class="row between"><strong>Opening Cash Drawer</strong><span class="muted tiny">Enter note counts</span></div>
+        <div class="notes-grid">
+          <label>Rs 20 <input type="number" min="0" value="0" id="open20"></label>
+          <label>Rs 50 <input type="number" min="0" value="0" id="open50"></label>
+          <label>Rs 100 <input type="number" min="0" value="0" id="open100"></label>
+          <label>Rs 500 <input type="number" min="0" value="0" id="open500"></label>
+          <label>Rs 1000 <input type="number" min="0" value="0" id="open1000"></label>
+          <label>Rs 5000 <input type="number" min="0" value="0" id="open5000"></label>
+        </div>
+        <div class="row between">
+          <div class="muted">Total</div>
+          <div id="openTotal" class="hero-sub">Rs 0</div>
+        </div>
+      </div>
+      <div class="row right">
+        <button type="submit" class="btn btn-primary">Create</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="openBackdrop" class="backdrop hidden"></div>
+  <div id="openModal" class="modal hidden">
+    <div class="modal-header">
+      <h3>Edit Opening</h3>
+      <button id="openClose" class="icon-btn">✕</button>
+    </div>
+    <div class="cash-calc">
+      <div class="notes-grid">
+        <label>Rs 20 <input type="number" min="0" value="0" id="eopen20"></label>
+        <label>Rs 50 <input type="number" min="0" value="0" id="eopen50"></label>
+        <label>Rs 100 <input type="number" min="0" value="0" id="eopen100"></label>
+        <label>Rs 500 <input type="number" min="0" value="0" id="eopen500"></label>
+        <label>Rs 1000 <input type="number" min="0" value="0" id="eopen1000"></label>
+        <label>Rs 5000 <input type="number" min="0" value="0" id="eopen5000"></label>
+      </div>
+      <div class="row between">
+        <div class="muted">Total</div>
+        <div id="eopenTotal" class="hero-sub">Rs 0</div>
+      </div>
+      <div class="row right">
+        <button id="saveOpenEdit" class="btn btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Entry Modal -->
+  <div id="editBackdrop" class="backdrop hidden"></div>
+  <div id="editModal" class="modal hidden">
+    <div class="modal-header">
+      <h3 id="editTitle">Edit Entry</h3>
+      <button id="editClose" class="icon-btn">✕</button>
+    </div>
+    <form id="editForm" class="form-grid">
+      <label><span id="editLabel" class="label">Description</span><input id="editDesc" type="text" required></label>
+      <label><span class="label">Amount (Rs)</span><input id="editAmount" type="number" step="0.01" min="0" required></label>
+      <label id="editCostWrap"><span class="label">Cost (Rs, optional)</span><input id="editCost" type="number" step="0.01" min="0"></label>
+      <div class="row right">
+        <button type="button" id="editCancel" class="btn btn-soft">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Info + Confirm Modals -->
+  <div id="infoBackdrop" class="backdrop hidden"></div>
+  <div id="infoModal" class="modal hidden">
+    <div class="modal-header">
+      <h3>Notice</h3>
+      <button id="infoClose" class="icon-btn">✕</button>
+    </div>
+    <div id="infoMessage" class="mb-3"></div>
+    <div class="row right">
+      <button id="infoOk" class="btn btn-primary">OK</button>
+    </div>
+  </div>
+
+  <div id="confirmBackdrop" class="backdrop hidden"></div>
+  <div id="confirmModal" class="modal hidden">
+    <div class="modal-header">
+      <h3 id="confirmTitle">Confirm</h3>
+      <button id="confirmClose" class="icon-btn">✕</button>
+    </div>
+    <div id="confirmMessage" class="mb-3"></div>
+    <div class="row right">
+      <button id="confirmCancel" class="btn btn-soft">Cancel</button>
+      <button id="confirmOk" class="btn btn-danger">Delete</button>
+    </div>
+  </div>
+
+  
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
+    }
+  </script>
+</body>
+</html>
